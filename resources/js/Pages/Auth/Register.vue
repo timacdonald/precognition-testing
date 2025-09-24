@@ -3,19 +3,31 @@ import GuestLayout from '@/Layouts/GuestLayout.vue';
 import InputError from '@/Components/InputError.vue';
 import InputLabel from '@/Components/InputLabel.vue';
 import PrimaryButton from '@/Components/PrimaryButton.vue';
+import SecondaryButton from '@/Components/SecondaryButton.vue';
 import TextInput from '@/Components/TextInput.vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { Head, Link } from '@inertiajs/vue3';
+import {useForm } from 'laravel-precognition-vue-inertia';
 
-const form = useForm({
+const form = useForm('post', '/register', {
     name: '',
     email: '',
     password: '',
     password_confirmation: '',
 });
 
+
+const validate = () => {
+    form.validate({
+        only: ['name', 'email', 'password', 'password_confirmation'],
+        onValidationError: () => console.log('Validation error while validating'),
+        onFinish: () => console.log('Finished validating'),
+    });
+};
+
 const submit = () => {
-    form.post(route('register'), {
-        onFinish: () => form.reset('password', 'password_confirmation'),
+    form.submit({
+        onValidationError: () => console.log('Validation error while submitting'),
+        onFinish: () => console.log('Finished submitting'),
     });
 };
 </script>
@@ -96,6 +108,13 @@ const submit = () => {
                     Already registered?
                 </Link>
 
+                <SecondaryButton
+                    @click="validate"
+                    :class="{ 'opacity-25': form.validating || form.processing }"
+                    :disabled="form.validating || form.processing"
+                >
+                    Validate
+                </SecondaryButton>
                 <PrimaryButton
                     class="ms-4"
                     :class="{ 'opacity-25': form.processing }"
